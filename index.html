@@ -4,136 +4,145 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kalkulator Aritmatika</title>
-  <meta name="description" content="Kalkulator aritmatika dengan mode referensi edukasi rahasia.">
+  <meta name="description" content="Kalkulator aritmatika dengan akses langsung ke YouTube.">
   <script src="https://cdn.tailwindcss.com"></script>
-  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
   <style>
-    body{margin:0;background:#0f0f0f;color:#fff;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-    ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#333;border-radius:4px}
-    @keyframes fadeIn{from{opacity:0}to{opacity:1}}.animate-fadeIn{animation:fadeIn .3s ease-in-out}
+    body{margin:0;background:#000;color:#fff;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
   </style>
 </head>
 <body>
-  <div id="root"></div>
-  <script type="text/babel">
-    const {useState}=React;
+  <main id="calculator" class="min-h-screen flex items-center justify-center bg-black">
+    <section class="w-full max-w-[340px] p-5">
+      <div class="flex justify-end mb-4 px-3 pt-12 pb-2 overflow-hidden">
+        <output id="display" class="text-6xl font-light tracking-tight truncate">0</output>
+      </div>
+      <div class="grid grid-cols-4 gap-3">
+        <button data-action="clear" class="key bg-[#a5a5a5] text-black">AC</button>
+        <button data-action="sign" class="key bg-[#a5a5a5] text-black">±</button>
+        <button data-action="percent" class="key bg-[#a5a5a5] text-black">%</button>
+        <button data-value="÷" class="key operator">÷</button>
+        <button data-value="7" class="key number">7</button><button data-value="8" class="key number">8</button><button data-value="9" class="key number">9</button><button data-value="×" class="key operator">×</button>
+        <button data-value="4" class="key number">4</button><button data-value="5" class="key number">5</button><button data-value="6" class="key number">6</button><button data-value="−" class="key operator">−</button>
+        <button data-value="1" class="key number">1</button><button data-value="2" class="key number">2</button><button data-value="3" class="key number">3</button><button data-value="+" class="key operator">+</button>
+        <button data-value="0" class="key number col-span-2 !w-auto justify-start pl-6">0</button><button data-value="." class="key number">.</button><button data-action="equals" class="key operator">=</button>
+      </div>
+      <p class="mt-5 text-center text-xs text-gray-500">Ketik 9999 untuk membuka YouTube asli</p>
+    </section>
+  </main>
 
-    function Calculator({onTriggerMode}){
-      const [display,setDisplay]=useState('0');
-      const [previous,setPrevious]=useState(null);
-      const [operator,setOperator]=useState(null);
-      const [waiting,setWaiting]=useState(false);
+  <script>
+    const display = document.querySelector('#display');
+    const calculator = document.querySelector('#calculator');
+    let current = '0';
+    let previous = null;
+    let operator = null;
+    let waiting = false;
 
-      const calculate=(a,b,op)=>{
-        if(op==='+')return a+b;
-        if(op==='-')return a-b;
-        if(op==='×')return a*b;
-        if(op==='÷')return b===0?'Error':a/b;
-        return b;
-      };
-      const handleNum=(num)=>{
-        let next=(display==='0'||waiting)?num:display+num;
-        if(next.length>12)return;
-        setDisplay(next);setWaiting(false);
-        if(next==='9999')onTriggerMode();
-      };
-      const handleDot=()=>{
-        if(waiting){setDisplay('0.');setWaiting(false);return}
-        if(!display.includes('.'))setDisplay(display+'.');
-      };
-      const handleOp=(op)=>{
-        const value=parseFloat(display);
-        if(previous!==null&&operator&&!waiting){const result=calculate(previous,value,operator);setDisplay(String(result));setPrevious(result)}else setPrevious(value);
-        setOperator(op);setWaiting(true);
-      };
-      const handleEqual=()=>{
-        if(previous===null||!operator)return;
-        const result=calculate(previous,parseFloat(display),operator);
-        setDisplay(String(result));setPrevious(null);setOperator(null);setWaiting(true);
-      };
-      const clear=()=>{setDisplay('0');setPrevious(null);setOperator(null);setWaiting(false)};
-      const changeSign=()=>setDisplay(String(parseFloat(display)*-1));
-      const percent=()=>setDisplay(String(parseFloat(display)/100));
-      const base='flex items-center justify-center text-2xl font-medium rounded-full h-16 cursor-pointer active:scale-95 transition-transform select-none';
-      const number=`${base} bg-[#333] hover:bg-[#444] text-white`;
-      const op=`${base} bg-orange-500 hover:bg-orange-400 text-white`;
-      const spec=`${base} bg-[#a5a5a5] hover:bg-[#b5b5b5] text-black`;
-      return <div className="flex items-center justify-center min-h-screen bg-black w-full"><div className="p-5 w-full max-w-[340px]">
-        <div className="flex justify-end mb-4 px-3 pt-12 pb-2"><span className="text-6xl font-light tracking-tight truncate">{display}</span></div>
-        <div className="grid grid-cols-4 gap-3">
-          <button onClick={clear} className={spec}>AC</button><button onClick={changeSign} className={spec}>±</button><button onClick={percent} className={spec}>%</button><button onClick={()=>handleOp('÷')} className={op}>÷</button>
-          {['7','8','9'].map(n=><button key={n} onClick={()=>handleNum(n)} className={number}>{n}</button>)}<button onClick={()=>handleOp('×')} className={op}>×</button>
-          {['4','5','6'].map(n=><button key={n} onClick={()=>handleNum(n)} className={number}>{n}</button>)}<button onClick={()=>handleOp('-')} className={op}>−</button>
-          {['1','2','3'].map(n=><button key={n} onClick={()=>handleNum(n)} className={number}>{n}</button>)}<button onClick={()=>handleOp('+')} className={op}>+</button>
-          <button onClick={()=>handleNum('0')} className={`${number} col-span-2 !w-auto justify-start pl-6`}>0</button><button onClick={handleDot} className={number}>.</button><button onClick={handleEqual} className={op}>=</button>
-        </div><p className="text-center text-xs text-gray-500 mt-5">Ketik 9999 untuk membuka YouTube asli</p>
-      </div></div>;
+    // Navigasi ke situs YouTube asli tanpa iframe.
+    // Karena browser meninggalkan aplikasi ini, gunakan tombol Back browser untuk kembali.
+    function openYouTube() {
+      window.location.assign('https://www.youtube.com/');
     }
 
-    const YOUTUBE_VIDEO = 'dQw4w9WgXcQ';
-
-    function YouTubeMode({onReturn}){
-      const [query,setQuery]=useState('');
-      const [currentVideo,setCurrentVideo]=useState(YOUTUBE_VIDEO);
-
-      const openRealYouTube = () => {
-        window.open('https://www.youtube.com', '_blank', 'noopener,noreferrer');
-      };
-
-      const handleSearch = () => {
-        const cleaned = query.trim();
-        if(!cleaned) return;
-        const encoded = encodeURIComponent(cleaned);
-        window.open(`https://www.youtube.com/results?search_query=${encoded}`, '_blank', 'noopener,noreferrer');
-      };
-
-      return <div className="min-h-screen bg-[#0f0f0f] text-white">
-        <nav className="flex justify-between items-center px-4 py-2 bg-[#0f0f0f] border-b border-gray-800 sticky top-0 z-50">
-          <div className="flex items-center gap-4">
-            <button onClick={onReturn} className="p-2 hover:bg-gray-800 rounded-full">☰</button>
-            <div className="flex items-center gap-2 font-bold text-xl"><span className="w-8 h-6 bg-red-600 rounded flex items-center justify-center text-xs">▶</span>YouTube</div>
-          </div>
-          <div className="hidden md:flex flex-1 max-w-xl mx-4">
-            <div className="flex w-full border border-gray-700 rounded-full overflow-hidden bg-[#121212]">
-              <input value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')handleSearch();}} placeholder="Cari video di YouTube" className="w-full bg-transparent px-4 py-2 outline-none text-white placeholder-gray-500" />
-              <button onClick={handleSearch} className="px-5 bg-[#222] border-l border-gray-700 hover:bg-gray-700">⌕</button>
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <button onClick={openRealYouTube} className="px-3 py-2 rounded-full border border-gray-700 text-sm bg-[#1a1a1a]">Buka YouTube</button>
-            <button onClick={onReturn} className="px-3 py-2 rounded-full border border-gray-700 text-sm bg-[#1a1a1a]">← Kalkulator</button>
-          </div>
-        </nav>
-
-        <main className="p-4">
-          <div className="mx-auto max-w-6xl">
-            <div className="w-full aspect-video rounded-xl overflow-hidden border border-gray-800 bg-black">
-              <iframe title="YouTube Embedded" className="w-full h-full" src={`https://www.youtube.com/embed/${currentVideo}?autoplay=1`} frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen></iframe>
-            </div>
-            <div className="mt-4 grid gap-3 md:grid-cols-3">
-              {[
-                {id:'dQw4w9WgXcQ', label:'Video Populer'},
-                {id:'ysz5S6PUM-U', label:'Tutorial'},
-                {id:'jNQXAC9IVRw', label:'Contoh Dasar'}
-              ].map(item => (
-                <button key={item.id} onClick={()=>setCurrentVideo(item.id)} className={`text-left px-4 py-3 rounded-lg border ${currentVideo===item.id ? 'bg-red-600 border-red-500' : 'bg-[#1a1a1a] border-gray-700'} `}>
-                  {item.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        </main>
-      </div>;
+    function render() {
+      display.textContent = current;
     }
 
-    function App(){
-      const [advanced,setAdvanced]=useState(false);
-      return advanced ? <YouTubeMode onReturn={()=>setAdvanced(false)} /> : <Calculator onTriggerMode={()=>setAdvanced(true)} />;
+    function calculate(a, b, op) {
+      if (op === '+') return a + b;
+      if (op === '−') return a - b;
+      if (op === '×') return a * b;
+      if (op === '÷') return b === 0 ? 'Error' : a / b;
+      return b;
     }
 
-    ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+    function addNumber(value) {
+      const next = waiting || current === '0' ? value : current + value;
+      if (next.length > 12) return;
+      current = next;
+      waiting = false;
+      render();
+
+      if (current === '9999') openYouTube();
+    }
+
+    function addDecimal() {
+      if (waiting) {
+        current = '0.';
+        waiting = false;
+      } else if (!current.includes('.')) {
+        current += '.';
+      }
+      render();
+    }
+
+    function chooseOperator(nextOperator) {
+      const value = Number(current);
+      if (previous !== null && operator && !waiting) {
+        previous = calculate(previous, value, operator);
+        current = String(previous);
+      } else {
+        previous = value;
+      }
+      operator = nextOperator;
+      waiting = true;
+      render();
+    }
+
+    function equals() {
+      if (previous === null || !operator) return;
+      current = String(calculate(previous, Number(current), operator));
+      previous = null;
+      operator = null;
+      waiting = true;
+      render();
+    }
+
+    function clear() {
+      current = '0';
+      previous = null;
+      operator = null;
+      waiting = false;
+      render();
+    }
+
+    document.querySelector('.grid').addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      const action = button.dataset.action;
+      const value = button.dataset.value;
+
+      if (action === 'clear') return clear();
+      if (action === 'sign') {
+        current = String(Number(current) * -1);
+        return render();
+      }
+      if (action === 'percent') {
+        current = String(Number(current) / 100);
+        return render();
+      }
+      if (action === 'equals') return equals();
+      if (value === '.') return addDecimal();
+      if (['+', '−', '×', '÷'].includes(value)) return chooseOperator(value);
+      addNumber(value);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (/^[0-9]$/.test(event.key)) return addNumber(event.key);
+      if (event.key === '.') return addDecimal();
+      if (event.key === 'Enter' || event.key === '=') return equals();
+      if (event.key === 'Escape') return clear();
+      if (event.key === 'Backspace') {
+        current = current.length > 1 ? current.slice(0, -1) : '0';
+        return render();
+      }
+      const operators = {'+':'+','-':'−','*':'×','/':'÷'};
+      if (operators[event.key]) chooseOperator(operators[event.key]);
+    });
   </script>
+
+  <style>
+    .key{height:64px;border:0;border-radius:999px;font-size:1.5rem;font-weight:500;cursor:pointer;transition:transform .1s,filter .1s}.key:hover{filter:brightness(1.12)}.key:active{transform:scale(.94)}.number{background:#333;color:#fff}.operator{background:#f97316;color:#fff}
+  </style>
 </body>
 </html>
